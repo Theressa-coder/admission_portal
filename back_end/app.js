@@ -11,9 +11,11 @@ app.use(bodyParser.urlencoded({ extended: true }));
 // Routes
 const userRoutes = require("./routes/userRoutes");
 const documentRoutes = require("./routes/documentRoutes");
+const mockRoutes = require("./routes/mockRoutes");
 
 app.use("/api/users", userRoutes);
 app.use("/api/documents", documentRoutes);
+app.use("/api/mock", mockRoutes);
 
 // Test route
 app.get("/", (req, res) => {

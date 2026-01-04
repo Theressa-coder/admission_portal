@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Student Login</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #eef2ff;
+    }
+    .container {
+      width: 400px;
+      margin: 80px auto;
+      background: #fff;
+      padding: 25px;
+      border-radius: 8px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+    h2 {
+      text-align: center;
+      color: #1e40af;
+    }
+    label {
+      font-weight: bold;
+      display: block;
+      margin-top: 12px;
+    }
+    input {
+      width: 100%;
+      padding: 8px;
+      margin-top: 5px;
+    }
+    button {
+      width: 100%;
+      margin-top: 18px;
+      padding: 10px;
+      background: #16a34a;
+      color: #fff;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #15803d;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h2>Student Login</h2>
+
+  <form id="loginForm">
+    <label>Admission Number</label>
+    <input type="text" id="admission_no" >
+
+    <label>Date of Birth</label>
+    <input type="date" id="dob" required>
+
+    <button type="submit">Login</button>
+  </form>
+</div>
+
+<script>
+/* Auto-fill admission number from URL */
+const params = new URLSearchParams(window.location.search);
+const admissionNo = params.get("admission_no");
+
+if (admissionNo) {
+  document.getElementById("admission_no").value = admissionNo;
+}
+
+document.getElementById("loginForm").addEventListener("submit", async function (e) {
+  e.preventDefault();
+
+  const response = await fetch("http://localhost:3000/api/users/login", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      admission_no: document.getElementById("admission_no").value,
+      dob: document.getElementById("dob").value
+    })
+  });
+
+  const data = await response.json();
+
+  if (data.success) {
+   localStorage.setItem("admission_no", document.getElementById("admission_no").value);
+    localStorage.setItem("dob", document.getElementById("dob").value);
+  } else {
+    alert(data.message || "Login failed");
+  }
+});
+</script>
+
+</body>
+</html>

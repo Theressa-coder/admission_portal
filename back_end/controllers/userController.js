@@ -2,51 +2,72 @@ const db = require("../db");
 
 // ---------------- REGISTER USER ----------------
 exports.registerUser = (req, res) => {
-  const { name, email, password } = req.body;
+  const { name, dob, mobile, email } = req.body;
 
-  if (!name || !email || !password) {
-    return res.status(400).json({ message: "All fields are required" });
+  if (!name || !dob || !mobile || !email) {
+    return res.status(400).json({
+      success: false,
+      message: "All fields are required"
+    });
   }
 
-  const sql = "INSERT INTO users (name, email, password) VALUES (?, ?, ?)";
+  const sql = `
+    INSERT INTO users (name, dob, mobile, email)
+    VALUES (?, ?, ?, ?)
+  `;
 
-  db.query(sql, [name, email, password], (err, result) => {
+  db.query(sql, [name, dob, mobile, email], (err, result) => {
     if (err) {
-      return res.status(500).json({ error: err });
+      return res.status(500).json({
+        success: false,
+        error: err
+      });
     }
 
-    res.json({ message: "User registered successfully" });
+    // Auto-generated admission number (primary key)
+    res.status(201).json({
+      success: true,
+      admission_no: result.insertId.toString()
+    });
   });
 };
 
-// ---------------- LOGIN USER ----------------
+// ---------------- LOGIN USING ADMISSION NO + DOB ----------------
 exports.loginUser = (req, res) => {
-  const { email, password } = req.body;
+  const { admission_no, dob } = req.body;
 
-  if (!email || !password) {
-    return res.status(400).json({ message: "Email and password required" });
+  if (!admission_no || !dob) {
+    return res.status(400).json({
+      success: false,
+      message: "Admission number and Date of Birth are required"
+    });
   }
 
-  const sql = "SELECT * FROM users WHERE email = ?";
+  const sql = `
+    SELECT id, name, email, mobile
+    FROM users
+    WHERE id = ? AND dob = ?
+  `;
 
-  db.query(sql, [email], (err, results) => {
+  db.query(sql, [admission_no, dob], (err, results) => {
     if (err) {
-      return res.status(500).json({ error: err });
+      return res.status(500).json({
+        success: false,
+        error: err
+      });
     }
 
     if (results.length === 0) {
-      return res.status(401).json({ message: "Invalid email" });
-    }
-
-    const user = results[0];
-
-    if (password !== user.password) {
-      return res.status(401).json({ message: "Invalid password" });
+      return res.status(401).json({
+        success: false,
+        message: "Invalid admission number or Date of Birth"
+      });
     }
 
     res.json({
+      success: true,
       message: "Login successful",
-      userId: user.id
+      student: results[0]
     });
   });
 };

@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Complete Registration</title>
+<style>
+body { font-family: Arial; background:#f4f7fb; }
+.container { width:600px; margin:40px auto; background:#fff; padding:30px; border-radius:8px; }
+h2 { text-align:center; color:#1e3a8a; }
+
+label { font-weight:bold; margin-top:15px; display:block; }
+input, select { width:100%; padding:8px; margin-top:6px; }
+
+.row { display:flex; gap:10px; }
+.row input { flex:1; }
+
+button { padding:8px 14px; cursor:pointer; border:none; border-radius:4px; }
+.validate { background:#2563eb; color:#fff; }
+.fetch { background:#0ea5e9; color:#fff; }
+
+.success { color:green; margin-top:6px; }
+.error { color:red; margin-top:6px; }
+
+.submit { margin-top:20px; width:100%; background:#16a34a; color:#fff; display:none; }
+</style>
+</head>
+
+<body>
+<div class="container">
+<h2>Complete Registration</h2>
+
+<!-- Course Preferences -->
+<label>B.Tech Course</label>
+<select id="course">
+  <option>CSE</option>
+  <option>ECE</option>
+  <option>EEE</option>
+</select>
+
+<label>First Preference</label>
+<select id="pref1"><option>CSE</option><option>ECE</option></select>
+
+<label>Second Preference</label>
+<select id="pref2"><option>ECE</option><option>CSE</option></select>
+
+<!-- Aadhaar -->
+<label>Aadhaar Number</label>
+<div class="row">
+  <input id="aadhaar_no" placeholder="12-digit Aadhaar">
+  <button class="validate" onclick="validateAadhaar()">Validate</button>
+</div>
+<div id="aadhaarMsg"></div>
+
+<!-- Class 10 -->
+<label>Class 10 Registration Number</label>
+<div class="row">
+  <input id="reg10" placeholder="Class 10 Reg No">
+  <button class="fetch" onclick="fetch10()">Fetch</button>
+</div>
+<input id="result10" placeholder="Class 10 Percentage" readonly>
+<div id="msg10"></div>
+
+<!-- Class 12 -->
+<label>Class 12 Registration Number</label>
+<div class="row">
+  <input id="reg12" placeholder="Class 12 Reg No">
+  <button class="fetch" onclick="fetch12()">Fetch</button>
+</div>
+<input id="result12" placeholder="Class 12 Percentage" readonly>
+<div id="msg12"></div>
+
+<button class="submit" id="submitBtn">Submit Complete Registration</button>
+</div>
+
+<script>
+let aadhaarOK=false, c10OK=false, c12OK=false;
+
+function checkSubmit(){
+  if(aadhaarOK && c10OK && c12OK){
+    document.getElementById("submitBtn").style.display="block";
+  }
+}
+
+async function validateAadhaar(){
+  const res = await fetch("http://localhost:3000/api/mock/validate-aadhaar",{
+    method:"POST",
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({aadhaar_no: aadhaar_no.value})
+  });
+  const data = await res.json();
+  aadhaarOK = data.valid;
+  aadhaarMsg.innerHTML = data.valid ? "<div class='success'>Aadhaar Verified</div>" : "<div class='error'>Invalid Aadhaar</div>";
+  checkSubmit();
+}
+
+async function fetch10(){
+  const res = await fetch("http://localhost:3000/api/mock/class10",{
+    method:"POST",
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({reg_no: reg10.value})
+  });
+  const data = await res.json();
+  if(data.success){
+    result10.value = data.percentage;
+    msg10.innerHTML = "<div class='success'>Class 10 Fetched</div>";
+    c10OK=true;
+  }
+  checkSubmit();
+}
+
+async function fetch12(){
+  const res = await fetch("http://localhost:3000/api/mock/class12",{
+    method:"POST",
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({reg_no: reg12.value})
+  });
+  const data = await res.json();
+  if(data.success){
+    result12.value = data.percentage;
+    msg12.innerHTML = "<div class='success'>Class 12 Fetched</div>";
+    c12OK=true;
+  }
+  checkSubmit();
+}
+</script>
+</body>
+</html>
