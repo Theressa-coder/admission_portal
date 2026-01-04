@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>B.Tech Application – Registration</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(120deg, #eef2f3, #d9e4f5);
+      margin: 0;
+      padding: 0;
+    }
+    .container {
+      max-width: 700px;
+      background: #fff;
+      margin: 40px auto;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+    }
+    h2 {
+      text-align: center;
+      margin-bottom: 25px;
+      color: #2c3e50;
+    }
+    .form-group {
+      margin-bottom: 18px;
+    }
+    label {
+      font-weight: 600;
+      display: block;
+      margin-bottom: 6px;
+    }
+    input, select {
+      width: 100%;
+      padding: 10px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      font-size: 15px;
+    }
+    input:focus, select:focus {
+      outline: none;
+      border-color: #3498db;
+    }
+    .dob {
+      display: flex;
+      gap: 10px;
+    }
+    button {
+      width: 100%;
+      background: #3498db;
+      color: white;
+      padding: 12px;
+      border: none;
+      border-radius: 6px;
+      font-size: 16px;
+      cursor: pointer;
+      margin-top: 15px;
+    }
+    button:hover {
+      background: #2980b9;
+    }
+    .result {
+      margin-top: 20px;
+      padding: 15px;
+      background: #ecf9f1;
+      border-left: 5px solid #2ecc71;
+      display: none;
+    }
+    .error {
+      margin-top: 15px;
+      padding: 12px;
+      background: #fdecea;
+      border-left: 5px solid #e74c3c;
+      color: #c0392b;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>B.Tech Application – Registration</h2>
+
+    <form id="registerForm">
+      <div class="form-group">
+        <label>Full Name *</label>
+        <input type="text" id="name" required />
+      </div>
+
+      <div class="form-group">
+        <label>Date of Birth *</label>
+        <div class="dob">
+          <select id="day" required>
+            <option value="">Day</option>
+          </select>
+          <select id="month" required>
+            <option value="">Month</option>
+          </select>
+          <select id="year" required>
+            <option value="">Year</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Mobile Number *</label>
+        <input type="tel" id="mobile" required />
+      </div>
+
+      <div class="form-group">
+        <label>Email *</label>
+        <input type="email" id="email" required />
+      </div>
+
+      <div class="form-group">
+        <label>Confirm Email *</label>
+        <input type="email" id="confirmEmail" required />
+      </div>
+
+      <button type="submit">Submit Application</button>
+    </form>
+
+    <div class="result" id="result"></div>
+    <div class="error" id="error"></div>
+  </div>
+
+  <script>
+    const daySelect = document.getElementById('day');
+    const monthSelect = document.getElementById('month');
+    const yearSelect = document.getElementById('year');
+
+    for (let i = 1; i <= 31; i++) {
+      daySelect.innerHTML += `<option value="${i}">${i}</option>`;
+    }
+
+    const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    months.forEach((m, i) => {
+      monthSelect.innerHTML += `<option value="${i+1}">${m}</option>`;
+    });
+
+    for (let y = 1990; y <= 2010; y++) {
+      yearSelect.innerHTML += `<option value="${y}">${y}</option>`;
+    }
+
+    document.getElementById('registerForm').addEventListener('submit', async function(e) {
+      e.preventDefault();
+
+      const name = document.getElementById('name').value.trim();
+      const day = daySelect.value;
+      const month = monthSelect.value;
+      const year = yearSelect.value;
+      const mobile = document.getElementById('mobile').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const confirmEmail = document.getElementById('confirmEmail').value.trim();
+
+      const errorBox = document.getElementById('error');
+      const resultBox = document.getElementById('result');
+      errorBox.style.display = 'none';
+      resultBox.style.display = 'none';
+
+      if (!name || !day || !month || !year || !mobile || !email || !confirmEmail) {
+        errorBox.innerText = 'All fields are required.';
+        errorBox.style.display = 'block';
+        return;
+      }
+
+      if (email !== confirmEmail) {
+        errorBox.innerText = 'Email and Confirm Email do not match.';
+        errorBox.style.display = 'block';
+        return;
+      }
+
+      const dob = `${year}-${month.padStart(2,'0')}-${day.padStart(2,'0')}`;
+
+      try {
+        const res = await fetch('http://localhost:3000/api/users/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, dob, mobile, email })
+        });
+
+        const data = await res.json();
+
+        if (!res.ok) {
+          throw new Error(data.message || 'Registration failed');
+        }
+
+        resultBox.innerHTML = `<strong>Registration Successful!</strong><br>Your Admission Number is: <b>${data.admission_no}</b>`;
+        resultBox.style.display = 'block';
+
+      } catch (err) {
+        errorBox.innerText = err.message;
+        errorBox.style.display = 'block';
+      }
+    });
+  </script>
+</body>
+</html>
