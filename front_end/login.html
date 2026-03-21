@@ -90,14 +90,16 @@ document.getElementById("loginForm").addEventListener("submit", async function (
     // ⭐ Store login info
     localStorage.setItem("admission_no", admission_no);
     localStorage.setItem("dob", dob);
-    localStorage.setItem("id", data.user.id);
+    localStorage.setItem("id", data.admission_no);
 
-    
     // ⭐ Store USER NAME for Aadhaar matching
     localStorage.setItem("loggedName", data.name);
 
-    // Redirect to complete registration page
-    window.location.href = "complete_registration.html";
+    if (data.completedRegistration) {
+      window.location.href = "student_dashboard.html";
+    } else {
+      window.location.href = "complete_registration.html";
+    }
   } else {
     alert(data.message || "Login failed");
   }

@@ -9,6 +9,18 @@ router.post("/register", userController.registerUser);
 // ---------------- LOGIN ----------------
 router.post("/login", userController.loginUser);
 
+// ---------------- GET ADMIN APPLICATIONS ----------------
+const adminController = require("../controllers/adminController");
+router.get("/applications", adminController.getApplications);
+router.get("/cse-applications", adminController.getCseApplications);
+router.get("/ece-applications", adminController.getEceApplications);
+router.get("/cse-ranklist", adminController.getCseRankList);
+router.get("/ece-ranklist", adminController.getEceRankList);
+router.post("/approve-student", adminController.approveStudent);
+router.post("/reject-student", adminController.rejectStudent);
+router.get("/documents/:admission_no", adminController.getUserDocuments);
+router.post("/verify-document", adminController.verifyDocument);
+
 // ---------------- COMPLETE REGISTRATION ----------------
 router.post("/complete-registration", (req, res) => {
 

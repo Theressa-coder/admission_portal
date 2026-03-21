@@ -12,6 +12,9 @@ app.use(bodyParser.json());
 // ✅ SERVE FRONTEND
 app.use(express.static(path.join(__dirname, "../FRONT_END")));
 
+// ✅ SERVE UPLOADS
+app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
+
 // Routes
 const userRoutes = require("./routes/userRoutes");
 const documentRoutes = require("./routes/documentRoutes");

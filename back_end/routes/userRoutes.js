@@ -9,6 +9,9 @@ router.post("/register", userController.registerUser);
 // ---------------- LOGIN ----------------
 router.post("/login", userController.loginUser);
 
+router.get("/offers/:id", userController.getMyOffers);
+router.post("/confirm-seat", userController.confirmSeat);
+
 // ---------------- COMPLETE REGISTRATION ----------------
 router.post("/complete-registration", (req, res) => {
 

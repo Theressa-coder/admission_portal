@@ -101,28 +101,77 @@ button {
   <option>EEE</option>
 </select>
 
-<label>Aadhaar Number</label>
-<div class="row">
-  <input id="aadhaar_id">
+<label>ID Proof Verification</label>
+<div style="margin-bottom: 5px; margin-top: 5px;">
+  <label style="display:inline; font-weight:normal; margin-right: 15px;">
+    <input type="radio" name="methodId" value="aadhaar" checked onchange="toggleMethodId()"> Aadhaar Number
+  </label>
+  <label style="display:inline; font-weight:normal;">
+    <input type="radio" name="methodId" value="upload" onchange="toggleMethodId()"> Upload ID Proof
+  </label>
+</div>
+
+<div class="row" id="rowDigiId">
+  <input id="aadhaar_id" placeholder="Enter Aadhaar Number">
   <button class="action-btn" onclick="validateAadhaar()">Validate</button>
 </div>
-<div id="aadhaarMsg"></div>
 
-<label>Class 10 Registration Number</label>
-<div class="row">
-  <input id="reg10">
+<div class="row" id="rowUploadId" style="display: none;">
+  <input type="file" id="fileIdProof">
+  <button class="action-btn" onclick="uploadDoc('ID Proof', 'fileIdProof')">Upload</button>
+</div>
+<div id="aadhaarMsg"></div>
+<hr style="margin: 20px 0; border: 0; border-top: 1px solid #eee;"/>
+
+<label>Class 10 Verification Method</label>
+<div style="margin-bottom: 5px; margin-top: 5px;">
+  <label style="display:inline; font-weight:normal; margin-right: 15px;">
+    <input type="radio" name="method10" value="digilocker" checked onchange="toggleMethod10()"> Fetch via DigiLocker
+  </label>
+  <label style="display:inline; font-weight:normal;">
+    <input type="radio" name="method10" value="upload" onchange="toggleMethod10()"> Upload Document
+  </label>
+</div>
+
+<div class="row" id="rowDigi10">
+  <input id="reg10" placeholder="Class 10 Registration Number">
   <button class="action-btn" onclick="fetch10()">Fetch</button>
 </div>
-<input id="result10" readonly>
+
+<div class="row" id="rowUpload10" style="display: none;">
+  <input type="file" id="file10">
+  <button class="action-btn" onclick="uploadDoc('Class 10', 'file10')">Upload</button>
+</div>
+
+<input id="result10" readonly placeholder="Marks (%)" style="margin-top: 8px;">
 <div id="msg10"></div>
 
-<label>Class 12 Registration Number</label>
-<div class="row">
-  <input id="reg12">
+<hr style="margin: 20px 0; border: 0; border-top: 1px solid #eee;"/>
+
+<label>Class 12 Verification Method</label>
+<div style="margin-bottom: 5px; margin-top: 5px;">
+  <label style="display:inline; font-weight:normal; margin-right: 15px;">
+    <input type="radio" name="method12" value="digilocker" checked onchange="toggleMethod12()"> Fetch via DigiLocker
+  </label>
+  <label style="display:inline; font-weight:normal;">
+    <input type="radio" name="method12" value="upload" onchange="toggleMethod12()"> Upload Document
+  </label>
+</div>
+
+<div class="row" id="rowDigi12">
+  <input id="reg12" placeholder="Class 12 Registration Number">
   <button class="action-btn" onclick="fetch12()">Fetch</button>
 </div>
-<input id="result12" readonly>
+
+<div class="row" id="rowUpload12" style="display: none;">
+  <input type="file" id="file12">
+  <button class="action-btn" onclick="uploadDoc('Class 12', 'file12')">Upload</button>
+</div>
+
+<input id="result12" readonly placeholder="Marks (%)" style="margin-top: 8px;">
 <div id="msg12"></div>
+
+
 
 <button id="submitBtn" class="submit" onclick="submitRegistration()" disabled>
 Submit Complete Registration
@@ -202,6 +251,48 @@ async function verifyAadhaarName(aadhaar_id) {
   checkSubmit();
 }
 
+// TOGGLE METHODS
+function toggleMethodId() {
+  const method = document.querySelector('input[name="methodId"]:checked').value;
+  if(method === 'aadhaar') {
+    document.getElementById('rowDigiId').style.display = 'flex';
+    document.getElementById('rowUploadId').style.display = 'none';
+  } else {
+    document.getElementById('rowDigiId').style.display = 'none';
+    document.getElementById('rowUploadId').style.display = 'flex';
+  }
+}
+
+function toggleMethod10() {
+  const method = document.querySelector('input[name="method10"]:checked').value;
+  if(method === 'digilocker') {
+    document.getElementById('rowDigi10').style.display = 'flex';
+    document.getElementById('rowUpload10').style.display = 'none';
+    document.getElementById('result10').readOnly = true;
+    document.getElementById('result10').placeholder = "Marks (%)";
+  } else {
+    document.getElementById('rowDigi10').style.display = 'none';
+    document.getElementById('rowUpload10').style.display = 'flex';
+    document.getElementById('result10').readOnly = false;
+    document.getElementById('result10').placeholder = "Enter Class 10 Marks manually after uploading";
+  }
+}
+
+function toggleMethod12() {
+  const method = document.querySelector('input[name="method12"]:checked').value;
+  if(method === 'digilocker') {
+    document.getElementById('rowDigi12').style.display = 'flex';
+    document.getElementById('rowUpload12').style.display = 'none';
+    document.getElementById('result12').readOnly = true;
+    document.getElementById('result12').placeholder = "Marks (%)";
+  } else {
+    document.getElementById('rowDigi12').style.display = 'none';
+    document.getElementById('rowUpload12').style.display = 'flex';
+    document.getElementById('result12').readOnly = false;
+    document.getElementById('result12').placeholder = "Enter Class 12 Marks manually after uploading";
+  }
+}
+
 // Class 10
 async function fetch10() {
   const res = await fetch("http://localhost:3000/api/mock/class10", {
@@ -214,11 +305,19 @@ async function fetch10() {
 
   if (data.success) {
     result10.value = data.percentage;
-    msg10.innerHTML = "<div class='success'>Fetched</div>";
+    msg10.innerHTML = "<div class='success'>Fetched from DigiLocker! (Auto-Approved)</div>";
+    
+    // Record auto-approved doc
+    await fetch("http://localhost:3000/api/documents/upload-digilocker", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({ user_id: id, document_type: "Class 10" })
+    });
+    
     c10OK = true;
   } else {
     result10.value = "";
-    msg10.innerHTML = "<div class='error'>Not found</div>";
+    msg10.innerHTML = "<div class='error'>Not found in DigiLocker. Re-check registration number or switch to Manual Upload.</div>";
     c10OK = false;
   }
 
@@ -237,15 +336,63 @@ async function fetch12() {
 
   if (data.success) {
     result12.value = data.percentage;
-    msg12.innerHTML = "<div class='success'>Fetched</div>";
+    msg12.innerHTML = "<div class='success'>Fetched from DigiLocker! (Auto-Approved)</div>";
+    
+    // Record auto-approved doc
+    await fetch("http://localhost:3000/api/documents/upload-digilocker", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({ user_id: id, document_type: "Class 12" })
+    });
+    
     c12OK = true;
   } else {
     result12.value = "";
-    msg12.innerHTML = "<div class='error'>Not found</div>";
+    msg12.innerHTML = "<div class='error'>Not found in DigiLocker. Re-check registration number or switch to Manual Upload.</div>";
     c12OK = false;
   }
 
   checkSubmit();
+}
+
+// UPLOAD FUNCTION FOR MANUALLY UPLOADED FILES
+async function uploadDoc(docType, fileId) {
+    const fileInput = document.getElementById(fileId);
+    if (!fileInput.files.length) {
+        alert("Please select a file to upload.");
+        return;
+    }
+
+    const formData = new FormData();
+    formData.append("user_id", id);
+    formData.append("document_type", docType);
+    formData.append("document", fileInput.files[0]);
+
+    const res = await fetch("http://localhost:3000/api/documents/upload", {
+        method: "POST",
+        body: formData
+    });
+    
+    if(res.ok) {
+        if(docType === 'Class 10') {
+            c10OK = true;
+            document.getElementById("msg10").innerHTML = "<div class='success'>Uploaded Successfully! Pending Verification.</div>";
+            document.getElementById("result10").readOnly = false;
+            document.getElementById("result10").placeholder = "Enter Class 10 Marks manually";
+        } else if(docType === 'Class 12') {
+            c12OK = true;
+            document.getElementById("msg12").innerHTML = "<div class='success'>Uploaded Successfully! Pending Verification.</div>";
+            document.getElementById("result12").readOnly = false;
+            document.getElementById("result12").placeholder = "Enter Class 12 Marks manually";
+        } else if(docType === 'ID Proof') {
+            aadhaarOK = true;
+            nameMatchOK = true;
+            document.getElementById("aadhaarMsg").innerHTML = "<div class='success'>ID Proof Uploaded Successfully! Pending Verification.</div>";
+        }
+        checkSubmit();
+    } else {
+        alert("Upload failed.");
+    }
 }
 
 // SUBMIT
@@ -259,7 +406,7 @@ async function submitRegistration() {
     method: "POST",
     headers: {"Content-Type": "application/json"},
     body: JSON.stringify({
-      id,
+      userId: id,
       preference_course1: pref1,
       preference_course2: pref2,
       marks

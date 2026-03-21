@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Student Dashboard</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #eef2ff; text-align: center; padding-top: 50px; }
+    .container { width: 500px; margin: auto; background: white; padding: 20px; border-radius: 8px; box-shadow: 0px 4px 6px rgba(0,0,0,0.1); }
+    h2 { color: #1e3a8a; }
+    .status-box { padding: 15px; background: #fdf2f8; border: 1px solid #fbcfe8; margin-top: 20px; border-radius: 5px; }
+    .offer { padding: 10px; margin: 10px 0; background: #dcfce7; border: 1px solid #bbf7d0; border-radius: 5px; font-weight: bold; }
+    button { padding: 8px 15px; margin-left: 10px; cursor: pointer; background: #16a34a; color: white; border: none; border-radius: 5px; }
+    button:hover { background: #15803d; }
+    .logout { background: #dc2626; margin-top: 20px; }
+    .logout:hover { background: #b91c1c; }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h2 id="welcome">Welcome, Student</h2>
+  
+  <div class="status-box">
+    <h3>Admission Status</h3>
+    <div id="statusContainer">Loading your status...</div>
+  </div>
+
+  <button class="logout" onclick="logout()">Logout</button>
+</div>
+
+<script>
+  const admission_no = localStorage.getItem("admission_no");
+  const id = localStorage.getItem("id");
+  document.getElementById("welcome").innerText = "Welcome, " + (localStorage.getItem("loggedName") || "Student");
+
+  if (!admission_no) {
+    window.location.href = "login.html";
+  }
+
+  async function checkOffers() {
+    const res = await fetch(`http://localhost:3000/api/users/offers/${id}`);
+    const data = await res.json();
+
+    const container = document.getElementById("statusContainer");
+    
+    if (data.success) {
+      const { CSE, ECE } = data.offers;
+      
+      if (!CSE && !ECE) {
+        container.innerHTML = "<p>Your application is under review or you did not make it to the rank list limit (60 seats) yet. Please check back later.</p>";
+      } else {
+        container.innerHTML = "<p style='color:green'>Congratulations! You have been rank-listed and selected for admission!</p>";
+        
+        if (CSE) {
+          container.innerHTML += `
+            <div class="offer">
+              CSE Department 
+              <button onclick="confirmSeat('CSE')">Accept CSE Seat</button>
+            </div>`;
+        }
+        if (ECE) {
+          container.innerHTML += `
+            <div class="offer">
+              ECE Department 
+              <button onclick="confirmSeat('ECE')">Accept ECE Seat</button>
+            </div>`;
+        }
+        
+        container.innerHTML += `<p style='font-size:12px; color:gray;'>Note: Accepting a seat will automatically remove your name from the other department's rank list.</p>`;
+      }
+    } else {
+      container.innerHTML = "Error loading status.";
+    }
+  }
+
+  async function confirmSeat(course) {
+    if (!confirm(`Are you sure you want to lock your seat in ${course}? This cannot be undone.`)) return;
+
+    const res = await fetch("http://localhost:3000/api/users/confirm-seat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id, course })
+    });
+    
+    const data = await res.json();
+    if (data.success) {
+      alert(data.message);
+      document.getElementById("statusContainer").innerHTML = `<h3 style='color:green'>Admitted to ${course}!</h3>`;
+    } else {
+      alert("Error confirming seat.");
+    }
+  }
+  
+  function logout() {
+    localStorage.clear();
+    window.location.href = "login.html";
+  }
+
+  checkOffers();
+</script>
+
+</body>
+</html>
