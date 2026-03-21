@@ -1,0 +1,36 @@
+const express = require("express");
+const router = express.Router();
+const db = require("../db");
+const userController = require("../controllers/userController");
+
+// ---------------- REGISTER ----------------
+router.post("/register", userController.registerUser);
+
+// ---------------- LOGIN ----------------
+router.post("/login", userController.loginUser);
+
+// ---------------- COMPLETE REGISTRATION ----------------
+router.post("/complete-registration", (req, res) => {
+
+    const { id, preference_course1, preference_course2, marks } = req.body;
+
+    const sql = `
+        UPDATE users 
+        SET 
+            preference_course1 = ?, 
+            preference_course2 = ?, 
+            marks = ?
+        WHERE id = ?
+    `;
+
+    db.query(sql, [preference_course1, preference_course2, marks, id], (err) => {
+        if (err) {
+            console.error(err);
+            return res.json({ success: false });
+        }
+
+        res.json({ success: true });
+    });
+});
+
+module.exports = router;

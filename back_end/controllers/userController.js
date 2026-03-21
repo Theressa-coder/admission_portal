@@ -1,6 +1,8 @@
 const db = require("../db");
 
-// ---------------- REGISTER USER ----------------
+/* ============================================
+   REGISTER USER
+============================================ */
 exports.registerUser = (req, res) => {
   const { name, dob, mobile, email } = req.body;
 
@@ -12,8 +14,8 @@ exports.registerUser = (req, res) => {
   }
 
   const sql = `
-    INSERT INTO users (name, dob, mobile, email)
-    VALUES (?, ?, ?, ?)
+      INSERT INTO users (name, dob, mobile, email, status)
+      VALUES (?, ?, ?, ?, 'PENDING')
   `;
 
   db.query(sql, [name, dob, mobile, email], (err, result) => {
@@ -24,15 +26,18 @@ exports.registerUser = (req, res) => {
       });
     }
 
-    // Auto-generated admission number (primary key)
-    res.status(201).json({
+    // Auto ID = admission_no
+    return res.status(201).json({
       success: true,
       admission_no: result.insertId.toString()
     });
   });
 };
 
-// ---------------- LOGIN USING ADMISSION NO + DOB ----------------
+
+/* ============================================
+   LOGIN USER USING ADMISSION NO + DOB
+============================================ */
 exports.loginUser = (req, res) => {
   const { admission_no, dob } = req.body;
 
@@ -44,9 +49,9 @@ exports.loginUser = (req, res) => {
   }
 
   const sql = `
-    SELECT id, name, email, mobile
-    FROM users
-    WHERE id = ? AND dob = ?
+      SELECT id, name, dob, mobile, email, status
+      FROM users
+      WHERE id = ? AND dob = ?
   `;
 
   db.query(sql, [admission_no, dob], (err, results) => {
@@ -64,10 +69,17 @@ exports.loginUser = (req, res) => {
       });
     }
 
-    res.json({
+    const user = results[0];
+
+    return res.json({
       success: true,
       message: "Login successful",
-      student: results[0]
+      admission_no: user.id,
+      name: user.name,          // ⭐ Needed for Aadhaar name match
+      dob: user.dob,
+      email: user.email,
+      mobile: user.mobile,
+      status: user.status
     });
   });
 };

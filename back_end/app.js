@@ -1,28 +1,32 @@
 const express = require("express");
 const cors = require("cors");
 const bodyParser = require("body-parser");
+const db = require("./db");
+const path = require("path");
 
 const app = express();
 
 app.use(cors());
 app.use(bodyParser.json());
-app.use(bodyParser.urlencoded({ extended: true }));
+
+// ✅ SERVE FRONTEND
+app.use(express.static(path.join(__dirname, "../FRONT_END")));
 
 // Routes
 const userRoutes = require("./routes/userRoutes");
 const documentRoutes = require("./routes/documentRoutes");
 const mockRoutes = require("./routes/mockRoutes");
+const adminRoutes = require("./routes/adminRoutes");
+const superAdminRoutes = require("./routes/superAdminRoutes");
 
 app.use("/api/users", userRoutes);
 app.use("/api/documents", documentRoutes);
 app.use("/api/mock", mockRoutes);
+app.use("/api/admin", adminRoutes);
+app.use("/api/superadmin", superAdminRoutes);
 
-// Test route
 app.get("/", (req, res) => {
-  res.send("Automatic Document Verification Backend Running");
+  res.send("Backend Running");
 });
 
-const PORT = 3000;
-app.listen(PORT, () => {
-  console.log(`Server running on port ${PORT}`);
-});
+app.listen(3000, () => console.log("Server running on port 3000"));

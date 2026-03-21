@@ -1,14 +1,17 @@
 const express = require("express");
 const router = express.Router();
-const mockController = require("../controllers/mockController");
+const mock = require("../controllers/mockController");
 
 // Aadhaar validation
-router.post("/validate-aadhaar", mockController.validateAadhaar);
+router.post("/validate-aadhaar", mock.validateAadhaar);
 
-// Class 10 result
-router.post("/class10", mockController.fetchClass10);
+// Aadhaar name verification
+router.post("/verify-aadhaar-name", mock.verifyAadhaarName);
 
-// Class 12 result
-router.post("/class12", mockController.fetchClass12);
+// Class 10
+router.post("/class10", mock.fetchClass10);
+
+// Class 12
+router.post("/class12", mock.fetchClass12);
 
 module.exports = router;

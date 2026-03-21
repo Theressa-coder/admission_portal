@@ -29,6 +29,8 @@
       width: 100%;
       padding: 8px;
       margin-top: 5px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
     }
     button {
       width: 100%;
@@ -39,6 +41,7 @@
       border: none;
       border-radius: 5px;
       cursor: pointer;
+      font-size: 16px;
     }
     button:hover {
       background: #15803d;
@@ -52,7 +55,7 @@
 
   <form id="loginForm">
     <label>Admission Number</label>
-    <input type="text" id="admission_no" >
+    <input type="text" id="admission_no" required>
 
     <label>Date of Birth</label>
     <input type="date" id="dob" required>
@@ -62,10 +65,9 @@
 </div>
 
 <script>
-/* Auto-fill admission number from URL */
+// Auto-fill admission number from URL
 const params = new URLSearchParams(window.location.search);
 const admissionNo = params.get("admission_no");
-
 if (admissionNo) {
   document.getElementById("admission_no").value = admissionNo;
 }
@@ -73,20 +75,29 @@ if (admissionNo) {
 document.getElementById("loginForm").addEventListener("submit", async function (e) {
   e.preventDefault();
 
+  const admission_no = document.getElementById("admission_no").value;
+  const dob = document.getElementById("dob").value;
+
   const response = await fetch("http://localhost:3000/api/users/login", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      admission_no: document.getElementById("admission_no").value,
-      dob: document.getElementById("dob").value
-    })
+    body: JSON.stringify({ admission_no, dob })
   });
 
   const data = await response.json();
 
   if (data.success) {
-   localStorage.setItem("admission_no", document.getElementById("admission_no").value);
-    localStorage.setItem("dob", document.getElementById("dob").value);
+    // ⭐ Store login info
+    localStorage.setItem("admission_no", admission_no);
+    localStorage.setItem("dob", dob);
+    localStorage.setItem("id", data.user.id);
+
+    
+    // ⭐ Store USER NAME for Aadhaar matching
+    localStorage.setItem("loggedName", data.name);
+
+    // Redirect to complete registration page
+    window.location.href = "complete_registration.html";
   } else {
     alert(data.message || "Login failed");
   }

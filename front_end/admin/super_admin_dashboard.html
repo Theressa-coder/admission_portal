@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Super Admin Dashboard</title>
+
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    background: #eef2ff;
+    margin: 0;
+  }
+
+  .header {
+    padding: 20px;
+    background: #1e3a8a;
+    color: white;
+    text-align: center;
+    font-size: 28px;
+    letter-spacing: 1px;
+    font-weight: bold;
+  }
+
+  .container {
+    width: 90%;
+    margin: 20px auto;
+  }
+
+  .card {
+    background: white;
+    padding: 20px;
+    border-radius: 12px;
+    margin-bottom: 25px;
+    box-shadow: 0 8px 18px rgba(0,0,0,0.1);
+  }
+
+  .title {
+    font-size: 22px;
+    font-weight: bold;
+    margin-bottom: 15px;
+    color: #1e40af;
+  }
+
+  input, select {
+    width: 100%;
+    padding: 10px;
+    margin-top: 6px;
+    margin-bottom: 12px;
+    border-radius: 6px;
+    border: 1px solid #bbb;
+    font-size: 15px;
+  }
+
+  button {
+    padding: 10px 16px;
+    background: #2563eb;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-size: 15px;
+    cursor: pointer;
+    transition: 0.2s ease;
+  }
+  button:hover { background: #1d4ed8; }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 10px;
+    border-radius: 10px;
+    overflow: hidden;
+  }
+
+  th {
+    background: #c7d2fe;
+    padding: 12px;
+    font-size: 16px;
+  }
+  td {
+    padding: 12px;
+    border-bottom: 1px solid #e5e7eb;
+  }
+
+  .status-pending { color: #b45309; font-weight: bold; }
+  .status-approved { color: #059669; font-weight: bold; }
+  .status-rejected { color: #dc2626; font-weight: bold; }
+
+</style>
+</head>
+
+<body>
+
+<div class="header">Super Admin Dashboard</div>
+
+<div class="container">
+
+  <!-- CREATE DEPARTMENT ADMIN -->
+  <div class="card">
+    <div class="title">Create Department Admin</div>
+
+    <label>Department Name</label>
+    <select id="deptSelect">
+      <option value="">Select Department</option>
+      <option value="CSE">CSE</option>
+      <option value="ECE">ECE</option>
+      <option value="EEE">EEE</option>
+      <option value="ME">Mechanical</option>
+      <option value="CE">Civil</option>
+    </select>
+
+    <label>Admin Username</label>
+    <input id="newUsername" placeholder="Enter admin username">
+
+    <label>Admin Password</label>
+    <input id="newPassword" type="password" placeholder="Enter password">
+
+    <button onclick="createAdmin()">Create Admin</button>
+  </div>
+
+  <!-- SHOW ALL DEPARTMENT ADMINS -->
+  <div class="card">
+    <div class="title">All Department Admins</div>
+    <table id="tableAdmins">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Department</th>
+          <th>Username</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <!-- SHOW ALL STUDENT APPLICANTS -->
+  <div class="card">
+    <div class="title">All Student Applicants</div>
+    <table id="tableStudents">
+      <thead>
+        <tr>
+          <th>Admission No</th>
+          <th>Name</th>
+          <th>Email</th>
+          <th>DOB</th>
+          <th>Status</th>
+          <th>Course</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+</div>
+
+<script>
+
+/* ========= CREATE DEPT ADMIN ========= */
+async function createAdmin() {
+  const dept_name = document.getElementById("deptSelect").value;
+  const username = document.getElementById("newUsername").value;
+  const password = document.getElementById("newPassword").value;
+
+  if (!dept_name || !username || !password) {
+    alert("Please fill all fields!");
+    return;
+  }
+
+  const response = await fetch("http://localhost:3000/api/superadmin/create-admin", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({ dept_name, username, password })
+  });
+
+  const data = await response.json();
+  alert(data.message);
+  if (data.success) loadAdmins();
+}
+
+/* ========= LOAD DEPARTMENT ADMINS ========= */
+async function loadAdmins() {
+  const res = await fetch("http://localhost:3000/api/superadmin/admins");
+  const data = await res.json();
+
+  const table = document.querySelector("#tableAdmins tbody");
+  table.innerHTML = "";
+
+  if (!data.success) return;
+
+  data.data.forEach(a => {
+    table.innerHTML += `
+      <tr>
+        <td>${a.id}</td>
+        <td>${a.dept_name}</td>
+        <td>${a.username}</td>
+      </tr>`;
+  });
+}
+
+/* ========= LOAD ALL STUDENTS ========= */
+async function loadStudents() {
+  const res = await fetch("http://localhost:3000/api/superadmin/students");
+  const data = await res.json();
+
+  const table = document.querySelector("#tableStudents tbody");
+  table.innerHTML = "";
+
+  if (!data.success) return;
+
+  data.data.forEach(s => {
+    table.innerHTML += `
+      <tr>
+        <td>${s.admission_no}</td>
+        <td>${s.name}</td>
+        <td>${s.email}</td>
+        <td>${s.dob}</td>
+        <td class="status-${s.status.toLowerCase()}">${s.status}</td>
+        <td>${s.allotted_course ?? "-"}</td>
+      </tr>`;
+  });
+}
+
+/* INITIAL LOAD */
+loadAdmins();
+loadStudents();
+
+</script>
+
+</body>
+</html>

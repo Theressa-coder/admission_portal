@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>ECE Dashboard</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial;
+    background: #eef2f7;
+}
+
+.navbar {
+    background: #1abc9c;
+    color: white;
+    padding: 15px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.container {
+    padding: 20px;
+}
+
+.card {
+    background: white;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    margin: 10px 0;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 15px;
+}
+
+th {
+    background: #16a085;
+    color: white;
+    padding: 10px;
+}
+
+td {
+    padding: 10px;
+    border-bottom: 1px solid #ddd;
+}
+
+.approve {
+    background: #2ecc71;
+}
+
+.reject {
+    background: #e74c3c;
+}
+
+button {
+    padding: 6px 10px;
+    border: none;
+    color: white;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+button:hover {
+    opacity: 0.8;
+}
+
+.logout-btn {
+    background: #e74c3c;
+}
+</style>
+
+</head>
+<body>
+
+<div class="navbar">
+    <h3>ECE Admin Dashboard</h3>
+    <button class="logout-btn" onclick="logout()">Logout</button>
+</div>
+
+<div class="container">
+
+    <div class="card">
+        <h2>Welcome ECE Admin ⚡</h2>
+        <p>Manage student applications.</p>
+    </div>
+
+    <div class="card">
+        <h3>Applications</h3>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Admission No</th>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody id="tableBody"></tbody>
+        </table>
+    </div>
+
+</div>
+
+<script>
+
+// Dummy data
+let applicants = [
+    {id: 201, name: "Anjali", email: "anjali@gmail.com", status: "Pending"},
+    {id: 202, name: "Kiran", email: "kiran@gmail.com", status: "Pending"},
+    {id: 203, name: "Vishnu", email: "vishnu@gmail.com", status: "Pending"}
+];
+
+function loadTable() {
+    const table = document.getElementById("tableBody");
+    table.innerHTML = "";
+
+    applicants.forEach((app, index) => {
+        table.innerHTML += `
+        <tr>
+            <td>${app.id}</td>
+            <td>${app.name}</td>
+            <td>${app.email}</td>
+            <td>${app.status}</td>
+            <td>
+                <button class="approve" onclick="approve(${index})">Approve</button>
+                <button class="reject" onclick="reject(${index})">Reject</button>
+            </td>
+        </tr>
+        `;
+    });
+}
+
+function approve(index) {
+    applicants[index].status = "Approved";
+    loadTable();
+}
+
+function reject(index) {
+    applicants[index].status = "Rejected";
+    loadTable();
+}
+
+function logout() {
+    localStorage.clear();
+    window.location.href = "/dept_admin_login.html";
+}
+
+loadTable();
+
+</script>
+
+</body>
+</html>
